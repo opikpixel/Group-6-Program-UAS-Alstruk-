@@ -1,5 +1,9 @@
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Scanner;
-
 /**
  * PlagiScan Lite - Alat Deteksi Kemiripan Tugas & Analisis Teks Dokumen
  * Tanpa AI berat: murni Mesin Kata, Hash Table, Set, BST, Sorting, dan Linked List/Stack.
@@ -7,6 +11,11 @@ import java.util.Scanner;
 public class PlagiScanLite {
 
     private static final Scanner input = new Scanner(System.in);
+
+     // ===== VARIABEL GLOBAL =====
+    static HashMap<String, String> databaseDokumen = new LinkedHashMap<>();            // diisi Menu 1
+    static HashSet<String> stopwords = new HashSet<>();                                 // diisi Menu 3
+    static List<PeringkatKemiripan.HasilKemiripan> daftarSkor = new ArrayList<>();      // Menu 5
 
     public static void main(String[] args) {
         tampilkanPembukaan();
@@ -20,7 +29,7 @@ public class PlagiScanLite {
                 case 2 -> System.out.println(">> [2] Indexing Sidik Jari Kalimat (segera hadir)");
                 case 3 -> System.out.println(">> [3] Filter Stopwords & Kata Unik (segera hadir)");
                 case 4 -> System.out.println(">> [4] Kamus Frekuensi Kata Terurut (segera hadir)");
-                case 5 -> System.out.println(">> [5] Peringkat Kemiripan Antar Mahasiswa (segera hadir)");
+                case 5 -> PeringkatKemiripan.jalankan(databaseDokumen, daftarSkor, stopwords, input);
                 case 6 -> System.out.println(">> [6] Riwayat Pemeriksaan Dokumen (segera hadir)");
                 case 0 -> System.out.println("Terima kasih telah menggunakan PlagiScan Lite!");
                 default -> System.out.println("Pilihan tidak valid, coba lagi.");
