@@ -1,7 +1,5 @@
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Scanner;
 /**
@@ -13,7 +11,7 @@ public class PlagiScanLite {
     private static final Scanner input = new Scanner(System.in);
 
      // ===== VARIABEL GLOBAL =====
-    static HashMap<String, String> databaseDokumen = new LinkedHashMap<>();            // diisi Menu 1
+    static HashTable databaseDokumen = new HashTable();                                 // diisi Menu 1
     static HashSet<String> stopwords = new HashSet<>();                                 // diisi Menu 3
     static List<PeringkatKemiripan.HasilKemiripan> daftarSkor = new ArrayList<>();      // Menu 5
 
@@ -25,7 +23,7 @@ public class PlagiScanLite {
             tampilkanMenu();
             pilihan = bacaAngka();
             switch (pilihan) {
-                case 1 -> System.out.println(">> [1] Ekstraksi & Pembersihan Teks (segera hadir)");
+                case 1 -> MesinKata.menuInputDokumen(databaseDokumen, input);
                 case 2 -> System.out.println(">> [2] Indexing Sidik Jari Kalimat (segera hadir)");
                 case 3 -> System.out.println(">> [3] Filter Stopwords & Kata Unik (segera hadir)");
                 case 4 -> System.out.println(">> [4] Kamus Frekuensi Kata Terurut (segera hadir)");

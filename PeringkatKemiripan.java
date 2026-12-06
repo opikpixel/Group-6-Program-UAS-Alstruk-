@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
@@ -13,6 +12,8 @@ import java.util.Set;
  * Sesuai RPS          : Quick Sort & Binary Search
  * Sesuai Alg. Deskr.  : Nomor 4 - Algoritma Pengurutan Peringkat Kemiripan
  *                       (Quick Sort Descending)
+ *
+ * Membutuhkan: MesinKata.java (Menu 1) -> class MesinKata & HashTable
  *
  * Dipanggil dari parent (PlagiScanLite.java):
  *   case 5 -> PeringkatKemiripan.jalankan(databaseDokumen, daftarSkor, stopwords, input);
@@ -36,7 +37,7 @@ public class PeringkatKemiripan {
     // ========================================================================
     // PROSEDUR UTAMA MENU 5 (dipanggil parent)
     // ========================================================================
-    public static void jalankan(HashMap<String, String> databaseDokumen,
+    public static void jalankan(HashTable databaseDokumen,
                                 List<HasilKemiripan> daftarSkor,
                                 Set<String> stopwords,
                                 Scanner input) {
@@ -136,13 +137,13 @@ public class PeringkatKemiripan {
 
     // ========================================================================
     // SKOR KEMIRIPAN - Jaccard Similarity (Algoritma Deskriptif nomor 2)
-    // Ditulis di sini agar Menu 5 bisa berjalan tanpa menunggu Menu 2, dan
-    // tidak melakukan riwayatCek.push() untuk setiap pasangan.
+    // Token kata diambil dari MesinKata.ekstrakSemuaKata() milik Menu 1.
+    // Tidak melakukan riwayatCek.push() untuk setiap pasangan.
     // ========================================================================
     private static double hitungSkor(String teks1, String teks2, Set<String> stopwords) {
         // Langkah 1-3: token -> Set, lalu hapus stopwords
-        Set<String> set1 = new HashSet<>(ekstrakKata(teks1));
-        Set<String> set2 = new HashSet<>(ekstrakKata(teks2));
+        Set<String> set1 = new HashSet<>(MesinKata.ekstrakSemuaKata(teks1));
+        Set<String> set2 = new HashSet<>(MesinKata.ekstrakSemuaKata(teks2));
         if (stopwords != null) {
             set1.removeAll(stopwords);
             set2.removeAll(stopwords);
@@ -161,60 +162,6 @@ public class PeringkatKemiripan {
             return 0.0;
         }
         return ((double) irisan.size() / gabungan.size()) * 100.0;
-    }
-
-    // ========================================================================
-    // MESIN KATA (Algoritma Deskriptif nomor 1)
-    // Salinan sederhana agar modul ini mandiri. Jika MesinKata.java (Menu 1)
-    // sudah jadi, method ini boleh diganti dengan memanggil milik Menu 1.
-    // ========================================================================
-    private static String pita;
-    private static int indeks;
-    private static char cc;
-
-    private static void adv() {
-        indeks++;
-        cc = pita.charAt(indeks);
-    }
-
-    private static boolean isPemisah(char c) {
-        return c == ' ' || c == ',' || c == '\n' || c == '\t' || c == '!' || c == '?'
-                || c == ';' || c == ':' || c == '"' || c == '(' || c == ')' || c == '\r';
-    }
-
-    private static List<String> ekstrakKata(String teks) {
-        List<String> hasil = new ArrayList<>();
-
-        // 1. Huruf kecil + marka akhir pita '.'
-        //    (titik di tengah teks dijadikan spasi agar tidak menghentikan pita)
-        pita = teks.toLowerCase().replace('.', ' ') + ".";
-
-        // 2. Baca karakter pertama
-        indeks = 0;
-        cc = pita.charAt(indeks);
-
-        // 3. Lewati pemisah di awal
-        while (cc != '.' && isPemisah(cc)) {
-            adv();
-        }
-
-        // 4. Ambil kata satu per satu sampai marka akhir
-        while (cc != '.') {
-            StringBuilder kata = new StringBuilder();
-            while (cc != '.' && !isPemisah(cc)) {
-                kata.append(cc);
-                adv();
-            }
-            if (kata.length() > 0) {
-                hasil.add(kata.toString());
-            }
-            while (cc != '.' && isPemisah(cc)) {
-                adv();
-            }
-        }
-
-        // 5. Kembalikan daftar token
-        return hasil;
     }
 
     // ========================================================================
