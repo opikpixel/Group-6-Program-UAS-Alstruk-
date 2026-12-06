@@ -1,9 +1,17 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
+/**
+ * MENU 2 - CEK KEMIRIPAN 2 DOKUMEN (Jaccard Similarity)
+ * Membutuhkan: PlagiScanMenu1.java (Menu 1) -> ekstrakToken() (Mesin Kata)
+ *
+ * Dipanggil dari parent (PlagiScanLite.java):
+ *   case 2 -> CekKemiripan.menuCekKemiripan(databaseDokumen, stopwords, riwayatCek, input);
+ */
 public class CekKemiripan {
 
     // Menghitung Jaccard Similarity (%) berbasis Hash Table
@@ -12,11 +20,11 @@ public class CekKemiripan {
             return 0.0;
         }
 
-        List<String> token1 = MesinKata.ekstrakSemuaKata(teks1);
-        List<String> token2 = MesinKata.ekstrakSemuaKata(teks2);
+        List<String> token1 = PlagiScanMenu1.ekstrakToken(teks1);
+        List<String> token2 = PlagiScanMenu1.ekstrakToken(teks2);
 
-        HashTable table1 = new HashTable();
-        HashTable table2 = new HashTable();
+        HashMap<String, String> table1 = new HashMap<>();
+        HashMap<String, String> table2 = new HashMap<>();
         List<String> unik1 = new ArrayList<>();
         List<String> unik2 = new ArrayList<>();
 
@@ -69,7 +77,7 @@ public class CekKemiripan {
 
     // Overload utama: cocok jika PlagiScanLite menyimpan daftar nama dokumen
     public static void menuCekKemiripan(
-            HashTable databaseDokumen,
+            HashMap<String, String> databaseDokumen,
             List<String> daftarNamaDokumen,
             Set<String> stopwords,
             List<String> riwayatCek,
@@ -93,9 +101,9 @@ public class CekKemiripan {
         jalankanPilihanDanHitung(databaseDokumen, dokumenValid, stopwords, riwayatCek, input);
     }
 
-    // Overload alternatif: cocok jika HashTable punya method keys()
+    // Overload alternatif: daftar nama dokumen diambil langsung dari keySet()
     public static void menuCekKemiripan(
-            HashTable databaseDokumen,
+            HashMap<String, String> databaseDokumen,
             Set<String> stopwords,
             List<String> riwayatCek,
             Scanner input
@@ -109,26 +117,17 @@ public class CekKemiripan {
         }
 
         List<String> dokumenValid = new ArrayList<>();
-        try {
-            @SuppressWarnings("unchecked")
-            List<String> keys = (List<String>) databaseDokumen.getClass().getMethod("keys").invoke(databaseDokumen);
-            if (keys != null) {
-                for (String nama : keys) {
-                    if (nama != null && databaseDokumen.containsKey(nama) && !dokumenValid.contains(nama)) {
-                        dokumenValid.add(nama);
-                    }
-                }
+        for (String nama : databaseDokumen.keySet()) {
+            if (nama != null && !dokumenValid.contains(nama)) {
+                dokumenValid.add(nama);
             }
-        } catch (Exception e) {
-            System.out.println("HashTable belum memiliki method keys(). Gunakan overload dengan daftarNamaDokumen.");
-            return;
         }
 
         jalankanPilihanDanHitung(databaseDokumen, dokumenValid, stopwords, riwayatCek, input);
     }
 
     private static void jalankanPilihanDanHitung(
-            HashTable databaseDokumen,
+            HashMap<String, String> databaseDokumen,
             List<String> dokumenValid,
             Set<String> stopwords,
             List<String> riwayatCek,

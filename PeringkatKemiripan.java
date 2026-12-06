@@ -1,5 +1,5 @@
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
@@ -13,7 +13,7 @@ import java.util.Set;
  * Sesuai Alg. Deskr.  : Nomor 4 - Algoritma Pengurutan Peringkat Kemiripan
  *                       (Quick Sort Descending)
  *
- * Membutuhkan: MesinKata.java (Menu 1) -> class MesinKata & HashTable
+ * Membutuhkan: CekKemiripan.java (Menu 2) -> hitungKemiripan() (Jaccard)
  *
  * Dipanggil dari parent (PlagiScanLite.java):
  *   case 5 -> PeringkatKemiripan.jalankan(databaseDokumen, daftarSkor, stopwords, input);
@@ -37,7 +37,7 @@ public class PeringkatKemiripan {
     // ========================================================================
     // PROSEDUR UTAMA MENU 5 (dipanggil parent)
     // ========================================================================
-    public static void jalankan(HashTable databaseDokumen,
+    public static void jalankan(HashMap<String, String> databaseDokumen,
                                 List<HasilKemiripan> daftarSkor,
                                 Set<String> stopwords,
                                 Scanner input) {
@@ -57,7 +57,9 @@ public class PeringkatKemiripan {
             for (int j = i + 1; j < namaDokumen.size(); j++) {
                 String dokA = namaDokumen.get(i);
                 String dokB = namaDokumen.get(j);
-                double skor = hitungSkor(databaseDokumen.get(dokA), databaseDokumen.get(dokB), stopwords);
+                // Skor Jaccard dihitung oleh Menu 2 (CekKemiripan.hitungKemiripan)
+                double skor = CekKemiripan.hitungKemiripan(
+                        databaseDokumen.get(dokA), databaseDokumen.get(dokB), stopwords);
                 daftarSkor.add(new HasilKemiripan(dokA, dokB, skor));
             }
         }
@@ -136,35 +138,6 @@ public class PeringkatKemiripan {
     }
 
     // ========================================================================
-    // SKOR KEMIRIPAN - Jaccard Similarity (Algoritma Deskriptif nomor 2)
-    // Token kata diambil dari MesinKata.ekstrakSemuaKata() milik Menu 1.
-    // Tidak melakukan riwayatCek.push() untuk setiap pasangan.
-    // ========================================================================
-    private static double hitungSkor(String teks1, String teks2, Set<String> stopwords) {
-        // Langkah 1-3: token -> Set, lalu hapus stopwords
-        Set<String> set1 = new HashSet<>(MesinKata.ekstrakSemuaKata(teks1));
-        Set<String> set2 = new HashSet<>(MesinKata.ekstrakSemuaKata(teks2));
-        if (stopwords != null) {
-            set1.removeAll(stopwords);
-            set2.removeAll(stopwords);
-        }
-
-        // Langkah 4: Irisan (Set1 ∩ Set2)
-        Set<String> irisan = new HashSet<>(set1);
-        irisan.retainAll(set2);
-
-        // Langkah 5: Gabungan (Set1 ∪ Set2)
-        Set<String> gabungan = new HashSet<>(set1);
-        gabungan.addAll(set2);
-
-        // Langkah 6-7
-        if (gabungan.isEmpty()) {
-            return 0.0;
-        }
-        return ((double) irisan.size() / gabungan.size()) * 100.0;
-    }
-
-    // ========================================================================
     // TAMPILAN & INPUT
     // ========================================================================
     private static void tampilkanDaftar(List<HasilKemiripan> daftarSkor, int jumlah) {
@@ -181,9 +154,10 @@ public class PeringkatKemiripan {
     }
 
     private static String status(double persen) {
-        if (persen >= 70) return "PLAGIAT TINGGI";
-        if (persen >= 40) return "PERLU DICEK";
-        return "AMAN";
+        // Disamakan dengan klasifikasi Menu 2 (CekKemiripan)
+        if (persen >= 70) return "Kemiripan Tinggi";
+        if (persen >= 40) return "Kemiripan Sedang";
+        return "Kemiripan Rendah";
     }
 
     private static String potong(String s) {
